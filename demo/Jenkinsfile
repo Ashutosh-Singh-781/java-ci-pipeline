@@ -1,9 +1,7 @@
 pipeline {
     agent {
         docker {
-            // This pulls a lightweight container with Java 17 to build your code
             image 'maven:3.8.5-openjdk-17'
-            // This shares your local Maven cache so builds don't take forever downloading dependencies
             args '-v $HOME/.m2:/root/.m2'
         }
     }
@@ -18,17 +16,19 @@ pipeline {
 
         stage('Build & Test') {
             steps {
-                echo 'Compiling Java code and running tests inside the Docker agent...'
-                // This builds your jar file and verifies everything runs fine
-                sh 'mvn clean package'
+                echo 'Compiling Java code inside the demo folder...'
+                // This tells Jenkins to step inside the demo directory before running Maven
+                dir('demo') {
+                    sh 'mvn clean package'
+                }
             }
         }
 
         stage('Package Artifact') {
             steps {
                 echo 'Archiving build artifacts...'
-                // Saves your compiled .jar file inside Jenkins so you can download it later
-                archiveArtifacts artifacts: 'target/*.jar', fingerprint: true
+                // Tells Jenkins where to find the generated jar file
+                archiveArtifacts artifacts: 'demo/target/*.jar', fingerprint: true
             }
         }
 
